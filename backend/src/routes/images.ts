@@ -118,8 +118,9 @@ async function sendTrackCover(res: Response, track: TrackRow | undefined, format
 
 function handleImageRequest(req: Request, res: Response): void {
   const format = (req.query.format ?? req.query.Format) as string | undefined;
+  const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
 
-  const track = getTrack(req.params.id);
+  const track = getTrack(id);
   if (track) {
     void sendTrackCover(res, track, format);
     return;
@@ -129,7 +130,7 @@ function handleImageRequest(req: Request, res: Response): void {
   // don't need to duplicate image bytes per playlist in the DB. Playlist ids exposed to
   // clients are MD5 hashes of the real slug (see jellyfinShapes.ts externalPlaylistId),
   // so reverse-resolve before looking it up.
-  const playlist = getPlaylistByExternalId(externalPlaylistId, req.params.id);
+  const playlist = getPlaylistByExternalId(externalPlaylistId, id);
   if (playlist) {
     const firstTrack = getPlaylistPrimaryTrack(playlist.id);
     void sendTrackCover(res, firstTrack, format);
@@ -139,7 +140,7 @@ function handleImageRequest(req: Request, res: Response): void {
   // The fake "Music" library itself (see musicLibraryItem()) has no cover of its own —
   // fall back to the first playlist's cover so clients like jellyfin-vue don't just show
   // a broken image/404 for the library tile.
-  if (req.params.id === MUSIC_LIBRARY_ID) {
+  if (id === MUSIC_LIBRARY_ID) {
     const firstPlaylist = getPlaylists()[0];
     const firstTrack = firstPlaylist ? getPlaylistPrimaryTrack(firstPlaylist.id) : undefined;
     void sendTrackCover(res, firstTrack, format);
@@ -150,7 +151,7 @@ function handleImageRequest(req: Request, res: Response): void {
   // metadata (AlbumId/ArtistItems, see jellyfinShapes.ts stableId()) even though Jellite
   // has no separate album/artist entities — fall back to any track's embedded cover that
   // matches that album or artist name.
-  const albumOrArtistTrack = getTrackByAlbumOrArtistStableId(stableId, req.params.id);
+  const albumOrArtistTrack = getTrackByAlbumOrArtistStableId(stableId, id);
   if (albumOrArtistTrack) {
     void sendTrackCover(res, albumOrArtistTrack, format);
     return;

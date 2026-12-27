@@ -1,24 +1,24 @@
 {
   "name": "@jellite/upnp",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "DLNA/UPnP MediaServer bridge for Jellite (Yamaha MusicCast, smart TVs, network audio players)",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
     "start": "node dist/index.js",
-    "dev": "ts-node src/index.ts"
+    "dev": "tsx src/index.ts"
   },
   "dependencies": {
-    "dotenv": "^16.4.5",
-    "express": "^4.19.2",
-    "node-ssdp": "^4.0.1",
-    "xmlbuilder2": "^3.1.1"
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "node-ssdp": "^6.0.0",
+    "xmlbuilder2": "^5.1.4"
   },
   "devDependencies": {
-    "@types/express": "^4.17.21",
-    "@types/node": "^22.10.2",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.15.0",
     "@types/node-ssdp": "^4.0.5",
-    "ts-node": "^10.9.2",
-    "typescript": "^5.7.2"
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
   }
 }

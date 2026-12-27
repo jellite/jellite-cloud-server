@@ -27,8 +27,6 @@ export async function startUpnpServer(host: string, port: number, backendUrl: st
         next();
     });
 
-    app.use(express.text({ type: 'text/xml' }));
-
     // 1. UPnP Device descriptor endpoint
     app.get('/device.xml', (req, res) => {
         const deviceXml = `<?xml version="1.0"?>

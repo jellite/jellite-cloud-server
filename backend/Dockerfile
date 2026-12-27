@@ -1,7 +1,8 @@
 # Multi-stage build: compile TypeScript, then produce a slim runtime image with only
 # production dependencies plus the read-only SQLite DB produced by the sync script.
-FROM node:22-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /app
+RUN apk add --no-cache python3 make g++
 COPY package.json ./
 COPY backend/package.json backend/
 COPY sync/package.json sync/
@@ -9,7 +10,7 @@ RUN npm install --workspace backend --ignore-scripts=false
 COPY backend backend
 RUN npm run build --workspace backend
 
-FROM node:22-alpine AS runtime
+FROM node:24-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=build /app/backend/package.json ./package.json
@@ -28,3 +29,4 @@ ENV PORT=8080
 ENV DB_PATH=/app/data/jellite.sqlite
 EXPOSE 8080
 CMD ["node", "dist/server.js"]
+

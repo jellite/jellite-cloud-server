@@ -3,28 +3,47 @@ import { runSync } from "./sync.js";
 import { DEFAULT_COVERS_PREFIX } from "./gcs.js";
 import { parseImageHosting } from "./imageHosting.js";
 
+export { runSync };
+export type { SyncOptions, SyncResult } from "./sync.js";
+
 function parseArgs(argv: string[]): Record<string, string | boolean> {
   const args: Record<string, string | boolean> = {};
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (!arg.startsWith("--")) continue;
-    const key = arg.slice(2);
-    const next = argv[i + 1];
-    if (next && !next.startsWith("--")) {
-      args[key] = next;
-      i++;
+    let key = arg.slice(2);
+    let inlineValue: string | undefined;
+    const eqIdx = key.indexOf("=");
+    if (eqIdx !== -1) {
+      inlineValue = key.slice(eqIdx + 1);
+      key = key.slice(0, eqIdx);
+    }
+    if (inlineValue !== undefined) {
+      args[key] = inlineValue;
     } else {
-      args[key] = true;
+      const next = argv[i + 1];
+      if (next && !next.startsWith("--")) {
+        args[key] = next;
+        i++;
+      } else {
+        args[key] = true;
+      }
     }
   }
   return args;
+}
+
+function isTruthy(value: string | boolean | undefined): boolean {
+  if (typeof value === "boolean") return value;
+  if (typeof value === "string") return value !== "false" && value !== "0";
+  return false;
 }
 
 function requireArg(args: Record<string, string | boolean>, name: string): string {
   const value = args[name];
   if (typeof value !== "string") {
     throw new Error(
-      `Missing required argument --${name}. Usage: --library-root <path> --playlists-dir <path> --db <path> --drive-folder-id <id> [--image-hosting sqlite|gcs] [--gcs-bucket <name>] [--oauth-token-file <path>] [--username <name>] [--user-id <id>] [--dry-run]`
+      `Missing required argument --${name}. Usage: --library-root <path> --playlists-dir <path> --db <path> --drive-folder-id <id> [--image-hosting sqlite|gcs] [--gcs-bucket <name>] [--oauth-token-file <path>] [--username <name>] [--user-id <id>] [--dry-run] [--force-re-upload] [--delete-orphans]`
     );
   }
   return value;
@@ -43,6 +62,17 @@ async function main() {
     throw new Error("Missing --gcs-bucket (or GCS_BUCKET_NAME) when --image-hosting gcs is used");
   }
 
+  const forceReupload =
+    isTruthy(args["force-re-upload"]) ||
+    isTruthy(args["force-reupload"]) ||
+    isTruthy(process.env.FORCE_RE_UPLOAD) ||
+    isTruthy(process.env.FORCE_REUPLOAD);
+
+  const deleteOrphans =
+    isTruthy(args["delete-orphans"]) ||
+    isTruthy(args["delete-orphan"]) ||
+    isTruthy(process.env.DELETE_ORPHANS);
+
   const options = {
     libraryRoot: resolve(requireArg(args, "library-root")),
     playlistsDir: resolve(requireArg(args, "playlists-dir")),
@@ -56,6 +86,8 @@ async function main() {
     gcsCoversPrefix: optionalString(args, "gcs-covers-prefix") ?? process.env.GCS_COVERS_PREFIX ?? DEFAULT_COVERS_PREFIX,
     googleApplicationCredentials: gcsKeyFile ?? process.env.GOOGLE_APPLICATION_CREDENTIALS,
     dryRun: Boolean(args["dry-run"]),
+    forceReupload,
+    deleteOrphans,
   };
 
   console.log("Starting jellite sync with options:", {
@@ -63,7 +95,7 @@ async function main() {
     oauthTokenFilePath: options.oauthTokenFilePath ? "(set)" : undefined,
   });
   const result = await runSync(options);
-  console.log("Sync complete:", result);
+  console.dir({result}, {depth: null, maxArrayLength: null});
 }
 
 main().catch((err) => {

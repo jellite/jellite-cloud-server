@@ -10,10 +10,15 @@
   ],
   "scripts": {
     "build": "npm run build --workspace backend && npm run build --workspace sync && npm run build --workspace upnp",
+    "typecheck": "tsc --noEmit -p backend/tsconfig.json && tsc --noEmit -p sync/tsconfig.json && tsc --noEmit -p upnp/tsconfig.json",
     "sync": "npm run start --workspace sync --",
     "dev:backend": "npm run dev --workspace backend",
     "backend": "npm run build --workspace backend && node backend/dist/server.js",
     "upnp": "npm run build --workspace upnp && node upnp/dist/index.js"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
 }

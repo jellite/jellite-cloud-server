@@ -23,7 +23,8 @@ function parsePagination(query: Record<string, unknown>): { startIndex: number; 
 }
 
 playlistsRouter.get("/Playlists/:id/Items", (req: Request, res: Response) => {
-  const playlist = getPlaylistByExternalId(externalPlaylistId, req.params.id);
+  const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+  const playlist = getPlaylistByExternalId(externalPlaylistId, id);
   if (!playlist) {
     res.status(404).json({ error: "Playlist not found" });
     return;
@@ -37,7 +38,8 @@ playlistsRouter.get("/Playlists/:id/Items", (req: Request, res: Response) => {
 });
 
 playlistsRouter.get("/Playlists/:id", (req: Request, res: Response) => {
-  const playlist = getPlaylistByExternalId(externalPlaylistId, req.params.id);
+  const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+  const playlist = getPlaylistByExternalId(externalPlaylistId, id);
   if (!playlist) {
     res.status(404).json({ error: "Playlist not found" });
     return;

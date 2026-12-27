@@ -31,7 +31,7 @@ usersRouter.get("/Users/:userId", (req, res) => {
  * doesn't error out, even though the favorite won't survive a refresh/restart.
  */
 function respondFavoriteState(req: import("express").Request, res: import("express").Response, isFavorite: boolean) {
-  const { itemId } = req.params;
+  const itemId = Array.isArray(req.params.itemId) ? req.params.itemId[0] : req.params.itemId;
   if (!getTrack(itemId)) {
     res.status(404).json({ error: "Item not found" });
     return;

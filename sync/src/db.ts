@@ -126,3 +126,25 @@ export function getAllTrackPaths(db: Database.Database): Set<string> {
   const rows = db.prepare("SELECT relative_path FROM tracks").all() as { relative_path: string }[];
   return new Set(rows.map((r) => r.relative_path));
 }
+
+export function isDriveFileIdInUse(db: Database.Database, driveFileId: string, excludeTrackId?: string): boolean {
+  const row = db.prepare(
+    "SELECT COUNT(*) AS count FROM tracks WHERE drive_file_id = ? AND id != ?"
+  ).get(driveFileId, excludeTrackId ?? "") as { count: number };
+  return row.count > 0;
+}
+
+export function isCoverObjectInUse(db: Database.Database, coverObject: string, excludeTrackId?: string): boolean {
+  const row = db.prepare(
+    "SELECT COUNT(*) AS count FROM tracks WHERE cover_object = ? AND id != ?"
+  ).get(coverObject, excludeTrackId ?? "") as { count: number };
+  return row.count > 0;
+}
+
+export function deleteTrack(db: Database.Database, trackId: string): void {
+  const tx = db.transaction(() => {
+    db.prepare("DELETE FROM playlist_tracks WHERE track_id = ?").run(trackId);
+    db.prepare("DELETE FROM tracks WHERE id = ?").run(trackId);
+  });
+  tx();
+}

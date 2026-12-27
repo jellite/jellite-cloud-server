@@ -1,7 +1,7 @@
 {
   "name": "@jellite/backend",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "main": "dist/server.js",
   "scripts": {
@@ -10,22 +10,22 @@
     "start": "node dist/server.js"
   },
   "dependencies": {
-    "better-sqlite3": "^11.9.1",
+    "better-sqlite3": "^13.2.0",
     "cors": "^2.8.6",
-    "dotenv": "^16.4.5",
-    "express": "^4.19.2",
-    "google-auth-library": "^9.15.0",
-    "googleapis": "^144.0.0",
-    "sharp": "^0.33.5",
-    "ws": "^8.21.3"
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "google-auth-library": "^11.4.1",
+    "googleapis": "^191.0.0",
+    "sharp": "^0.35.6",
+    "ws": "^8.23.4"
   },
   "devDependencies": {
-    "@types/better-sqlite3": "^7.6.11",
+    "@types/better-sqlite3": "^9.6.0",
     "@types/cors": "^2.8.19",
-    "@types/express": "^4.17.21",
-    "@types/node": "^22.10.2",
-    "@types/ws": "^8.18.1",
-    "tsx": "^4.19.2",
-    "typescript": "^5.7.2"
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.15.0",
+    "@types/ws": "^8.18.2",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
   }
 }

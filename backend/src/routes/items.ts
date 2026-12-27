@@ -123,7 +123,7 @@ itemsRouter.get("/UserItems/Resume", (_req, res) => {
  * (`/Users/{userId}/Items/{itemId}`).
  */
 function getItem(req: Request, res: Response) {
-  const { itemId } = req.params;
+  const itemId = Array.isArray(req.params.itemId) ? req.params.itemId[0] : req.params.itemId;
 
   const playlist = getPlaylistByExternalId(externalPlaylistId, itemId);
   if (playlist) {

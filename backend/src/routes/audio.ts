@@ -12,7 +12,8 @@ audioRouter.use(requireAuth);
  * Drive and back — no transcoding, no separate "seek" endpoint (see SPEC.md).
  */
 async function handleStream(req: import("express").Request, res: import("express").Response) {
-  const track = getTrack(req.params.id);
+  const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+  const track = getTrack(id);
   if (!track) {
     res.status(404).json({ error: "Track not found" });
     return;

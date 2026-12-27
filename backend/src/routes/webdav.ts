@@ -192,7 +192,7 @@ function propResponseXml(
 // Capability discovery: WebDAV clients (and some, like foobar2000, speculatively) send
 // OPTIONS before authenticating to check the server supports WebDAV at all. Left
 // unauthenticated on purpose, like real WebDAV servers — it reveals no library data.
-webdavRouter.options("*", (_req, res) => {
+webdavRouter.options(/.*/, (_req, res) => {
   res
     .status(200)
     .set({ DAV: "1", Allow: "OPTIONS, GET, HEAD, PROPFIND", "MS-Author-Via": "DAV" })
@@ -201,7 +201,7 @@ webdavRouter.options("*", (_req, res) => {
 
 webdavRouter.use(requireAuth);
 
-webdavRouter.propfind("*", (req, res) => {
+webdavRouter.propfind(/.*/, (req, res) => {
   const path = normalizePath(req.path);
   const depthHeader = req.header("Depth");
   if (depthHeader === "infinity") {
@@ -282,5 +282,5 @@ async function handleGetOrHead(req: Request, res: Response): Promise<void> {
   }
 }
 
-webdavRouter.get("*", handleGetOrHead);
-webdavRouter.head("*", handleGetOrHead);
+webdavRouter.get(/.*/, handleGetOrHead);
+webdavRouter.head(/.*/, handleGetOrHead);

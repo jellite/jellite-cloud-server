@@ -43,7 +43,7 @@ export async function extractMetadata(
 
   return {
     title: common.title ?? null,
-    artist: common.artist ?? common.albumartist ?? null,
+    artist: common.artist ?? common.albumArtist ?? null,
     album: common.album ?? null,
     durationMs: format.duration != null ? Math.round(format.duration * 1000) : null,
     coverThumbnail,

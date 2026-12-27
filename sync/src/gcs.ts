@@ -25,3 +25,15 @@ export async function uploadCover(
     },
   });
 }
+
+export async function deleteCover(
+  storage: Storage,
+  bucketName: string,
+  objectName: string
+): Promise<void> {
+  try {
+    await storage.bucket(bucketName).file(objectName).delete({ ignoreNotFound: true });
+  } catch (err: unknown) {
+    console.warn(`Failed to delete cover ${objectName} from GCS:`, err);
+  }
+}

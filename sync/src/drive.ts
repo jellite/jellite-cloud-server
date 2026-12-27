@@ -65,3 +65,47 @@ export async function uploadAudioFile(
   return res.data.id;
 }
 
+/**
+ * Updates/overwrites an existing audio file in Google Drive with new media content and filename,
+ * preserving its Drive file id.
+ */
+export async function updateAudioFile(
+  drive: drive_v3.Drive,
+  fileId: string,
+  localPath: string,
+  fileName: string
+): Promise<string> {
+  const mimeType = MIME_TYPES[extname(localPath).toLowerCase()] ?? "application/octet-stream";
+
+  const res = await drive.files.update({
+    fileId,
+    supportsAllDrives: true,
+    requestBody: {
+      name: fileName,
+    },
+    media: {
+      mimeType,
+      body: createReadStream(localPath),
+    },
+    fields: "id",
+  });
+
+  if (!res.data.id) {
+    throw new Error(`Google Drive did not return a file id for update of "${localPath}"`);
+  }
+  return res.data.id;
+}
+
+/**
+ * Deletes a file from Google Drive by its file ID.
+ */
+export async function deleteAudioFile(
+  drive: drive_v3.Drive,
+  fileId: string
+): Promise<void> {
+  await drive.files.delete({
+    fileId,
+    supportsAllDrives: true,
+  });
+}
+

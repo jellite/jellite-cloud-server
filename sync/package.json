@@ -1,7 +1,7 @@
 {
   "name": "@jellite/sync",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "main": "dist/index.js",
   "scripts": {
@@ -12,17 +12,17 @@
     "check-drive": "tsx src/checkDriveFiles.ts"
   },
   "dependencies": {
-    "@google-cloud/storage": "^8.0.0",
-    "better-sqlite3": "^11.9.1",
-    "google-auth-library": "^9.15.0",
-    "googleapis": "^144.0.0",
-    "music-metadata": "^10.6.4",
-    "sharp": "^0.33.5"
+    "@google-cloud/storage": "^9.1.0",
+    "better-sqlite3": "^13.2.0",
+    "google-auth-library": "^11.4.1",
+    "googleapis": "^191.0.0",
+    "music-metadata": "^13.9.1",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
-    "@types/better-sqlite3": "^7.6.11",
-    "@types/node": "^22.10.2",
-    "tsx": "^4.19.2",
-    "typescript": "^5.7.2"
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^22.15.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
   }
 }
