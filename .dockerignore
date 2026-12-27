@@ -1,0 +1,30 @@
+.git
+.github
+.gitignore
+.gcloudignore
+.changeset
+.idea
+.DS_Store
+
+node_modules
+**/node_modules
+**/dist
+*.log
+
+.env
+.env.*
+!.env.example
+
+# Secrets — never copy into container images
+*.key.json
+service-account*.json
+credentials*.json
+jellite-*.json
+*oauth-token*.json
+client_secret*.json
+secrets/*
+
+# SQLite databases are mounted at runtime (Cloud Run injects data/jellite.sqlite via infra/deploy.sh)
+data/*.sqlite
+data/*.sqlite-wal
+data/*.sqlite-shm

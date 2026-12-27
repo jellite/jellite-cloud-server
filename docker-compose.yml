@@ -1,0 +1,80 @@
+services:
+  backend:
+    image: ghcr.io/jellite/jellite-backend:latest
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: jellite-backend
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8080}:8080"
+    volumes:
+      - "${JELLITE_DATA_DIR:-./data}:/app/data:ro"
+      - "${SECRETS_DIR:-./secrets}:/secrets:ro"
+    environment:
+      PORT: "8080"
+      DB_PATH: /app/data/jellite.sqlite
+      IMAGE_HOSTING: "${IMAGE_HOSTING:-sqlite}"
+      GCS_BUCKET_NAME: "${GCS_BUCKET_NAME:-}"
+      GCS_COVERS_PREFIX: "${GCS_COVERS_PREFIX:-covers}"
+      GCS_PUBLIC_BASE_URL: "${GCS_PUBLIC_BASE_URL:-}"
+      JELLITE_USERNAME: "${JELLITE_USERNAME:-admin}"
+      JELLITE_PASSWORD: "${JELLITE_PASSWORD:-changeme}"
+      JELLITE_ACCESS_TOKEN: "${JELLITE_ACCESS_TOKEN:-dev-insecure-token}"
+      JELLITE_SERVER_NAME: "${JELLITE_SERVER_NAME:-Jellite}"
+      JELLITE_SERVER_ID: "${JELLITE_SERVER_ID:-jellite-server}"
+      JELLITE_USER_ID: "${JELLITE_USER_ID:-jellite-user}"
+      JELLITE_CORS_ORIGINS: "${JELLITE_CORS_ORIGINS:-*}"
+      FEISHIN_UPSTREAM_URL: "${FEISHIN_UPSTREAM_URL:-}"
+      GOOGLE_APPLICATION_CREDENTIALS: "${GOOGLE_APPLICATION_CREDENTIALS:-}"
+
+  upnp:
+    image: ghcr.io/jellite/jellite-upnp:latest
+    build:
+      context: .
+      dockerfile: upnp/Dockerfile
+    container_name: jellite-upnp
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    # Host networking is required on Linux for SSDP multicast discovery (UDP 1900).
+    # On macOS/Windows (or environments without multicast), remove `network_mode: host`
+    # and uncomment `ports` below, setting JELLITE_BACKEND_URL=http://backend:8080.
+    network_mode: host
+    # ports:
+    #   - "${UPNP_PORT:-5050}:5050"
+    environment:
+      UPNP_HOST: "${UPNP_HOST:-127.0.0.1}"
+      UPNP_PORT: "${UPNP_PORT:-5050}"
+      JELLITE_BACKEND_URL: "${JELLITE_BACKEND_URL:-http://127.0.0.1:${PORT:-8080}}"
+      JELLITE_API_KEY: "${JELLITE_ACCESS_TOKEN:-dev-insecure-token}"
+      JELLITE_USER_ID: "${JELLITE_USER_ID:-jellite-user}"
+
+  sync:
+    image: ghcr.io/jellite/jellite-sync:latest
+    build:
+      context: .
+      dockerfile: sync/Dockerfile
+    container_name: jellite-sync
+    profiles:
+      - sync
+    volumes:
+      - "${JELLITE_DATA_DIR:-./data}:/app/data"
+      - "${MUSIC_LIBRARY_DIR:-./music}:/music:ro"
+      - "${SECRETS_DIR:-./secrets}:/secrets:ro"
+    environment:
+      LIBRARY_ROOT: /music
+      PLAYLISTS_DIR: "${PLAYLISTS_DIR:-/music/playlists}"
+      DB_PATH: /app/data/jellite.sqlite
+      DRIVE_FOLDER_ID: "${DRIVE_FOLDER_ID:-}"
+      OAUTH_TOKEN_FILE: "${OAUTH_TOKEN_FILE:-/secrets/oauth-token.json}"
+      IMAGE_HOSTING: "${IMAGE_HOSTING:-sqlite}"
+      GCS_BUCKET_NAME: "${GCS_BUCKET_NAME:-}"
+      GCS_COVERS_PREFIX: "${GCS_COVERS_PREFIX:-covers}"
+      GOOGLE_APPLICATION_CREDENTIALS: "${GOOGLE_APPLICATION_CREDENTIALS:-}"
+      JELLITE_USERNAME: "${JELLITE_USERNAME:-admin}"
+      JELLITE_USER_ID: "${JELLITE_USER_ID:-jellite-user}"
+      DRY_RUN: "${DRY_RUN:-false}"
+      FORCE_RE_UPLOAD: "${FORCE_RE_UPLOAD:-false}"
+      DELETE_ORPHANS: "${DELETE_ORPHANS:-false}"

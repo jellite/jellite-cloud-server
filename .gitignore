@@ -28,3 +28,7 @@ data/jellite.sqlite-shm
 # committed in this public repo — generate your own with `npm run sync` (see
 # data/README.md). Remove this line in a private fork if you want to commit it.
 data/jellite.sqlite
+
+# Local Docker Compose secrets directory
+secrets/*
+!secrets/.gitkeep

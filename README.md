@@ -139,3 +139,27 @@ export GCP_PROJECT=<your-gcp-project> && export RUNTIME_SERVICE_ACCOUNT=<your-se
 
 `infra/deploy.sh` prints the generated `JELLITE_PASSWORD`/`JELLITE_ACCESS_TOKEN` once at the
 end — save them in a password manager, never commit real values into this file.
+
+## Docker / Docker Compose (3 modules)
+
+Jellite ships as three separate multi-arch (`linux/amd64`, `linux/arm64`) container images
+published to GitHub Container Registry on every `v*` release tag:
+
+- `ghcr.io/jellite/jellite-backend:latest` — Jellyfin-compatible API + WebDAV server (`:8080`)
+- `ghcr.io/jellite/jellite-upnp:latest` — UPnP/DLNA MediaServer bridge with SSDP (`:5050`, UDP `1900`)
+- `ghcr.io/jellite/jellite-sync:latest` — on-demand library indexer & Google Drive/GCS uploader
+
+```bash
+cp .env.example .env
+# Edit .env and place Google credentials inside ./secrets/
+
+# Start backend + UPnP bridge (uses ghcr.io images; add --build to build locally)
+docker compose up -d
+
+# Run a one-off library sync (writes ./data/jellite.sqlite)
+docker compose --profile sync run --rm sync
+```
+
+On Linux, `upnp` uses `network_mode: host` for SSDP multicast discovery (UDP `1900`).
+On macOS/Windows (or environments without multicast), remove `network_mode: host` in
+`docker-compose.yml`, uncomment `ports`, and set `JELLITE_BACKEND_URL=http://backend:8080`.

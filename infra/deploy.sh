@@ -62,6 +62,13 @@ TMP_DOCKERFILE="$ROOT_DIR/Dockerfile"
 cleanup() { rm -f "$TMP_DOCKERFILE"; }
 trap cleanup EXIT
 cp "$ROOT_DIR/backend/Dockerfile" "$TMP_DOCKERFILE"
+cat >> "$TMP_DOCKERFILE" <<'EOF'
+
+# Cloud Run deploy stage: bake the local SQLite DB into the image while keeping
+# backend/Dockerfile itself DB-free for Docker Compose and GHCR builds.
+FROM runtime AS cloudrun
+COPY data/jellite.sqlite ./data/jellite.sqlite
+EOF
 
 echo "==> Deploying $SERVICE_NAME to Cloud Run (project=$GCP_PROJECT, region=$GCP_REGION)"
 

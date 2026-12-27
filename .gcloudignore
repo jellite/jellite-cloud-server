@@ -1,10 +1,13 @@
 .git
 .gitignore
+.dockerignore
 node_modules/
 backend/node_modules/
 sync/node_modules/
+upnp/node_modules/
 backend/dist/
 sync/dist/
+upnp/dist/
 *.log
 
 .env
